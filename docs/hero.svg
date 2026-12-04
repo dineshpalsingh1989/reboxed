@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" font-family="Trebuchet MS, Verdana, sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7efe2"/><stop offset="1" stop-color="#efe3cf"/></linearGradient>
+    <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2bd86"/><stop offset="1" stop-color="#c8955a"/></linearGradient>
+    <linearGradient id="kraftDark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98447"/><stop offset="1" stop-color="#a8753c"/></linearGradient>
+    <pattern id="ribs" width="26" height="40" patternUnits="userSpaceOnUse"><rect width="26" height="40" fill="#2b2722"/><rect width="4" height="40" fill="#3d3832"/></pattern>
+  </defs>
+  <rect width="1200" height="520" fill="url(#sky)"/>
+  <g fill="#1f1c17" opacity=".05"><circle cx="90" cy="80" r="60"/><circle cx="1120" cy="110" r="90"/><circle cx="980" cy="40" r="30"/></g>
+
+  <!-- title -->
+  <text x="70" y="150" font-size="84" font-weight="700" fill="#1f1c17" letter-spacing="2">REBOXED</text>
+  <text x="74" y="196" font-size="26" fill="#1f1c17" opacity=".7">Every return, opened, checked and sorted.</text>
+  <g font-size="18" fill="#1f1c17">
+    <rect x="74" y="222" width="104" height="34" rx="17" fill="#22a05a"/><text x="96" y="245" fill="#fff">Restock</text>
+    <rect x="186" y="222" width="112" height="34" rx="17" fill="#3b7ff0"/><text x="204" y="245" fill="#fff">Refurbish</text>
+    <rect x="306" y="222" width="72" height="34" rx="17" fill="#f07a2e"/><text x="324" y="245" fill="#fff">Hold</text>
+    <rect x="386" y="222" width="104" height="34" rx="17" fill="#8a5cf0"/><text x="404" y="245" fill="#fff">To maker</text>
+  </g>
+
+  <!-- conveyor -->
+  <rect x="0" y="420" width="1200" height="58" fill="url(#ribs)"/>
+  <rect x="0" y="412" width="1200" height="10" fill="#55504a"/>
+  <rect x="0" y="476" width="1200" height="10" fill="#55504a"/>
+  <g fill="#1f1c17" opacity=".25"><circle cx="120" cy="502" r="12"/><circle cx="420" cy="502" r="12"/><circle cx="720" cy="502" r="12"/><circle cx="1020" cy="502" r="12"/></g>
+
+  <!-- small sleepy box waiting in line -->
+  <g transform="translate(560 330)">
+    <rect x="0" y="0" width="120" height="86" rx="6" fill="url(#kraft)" stroke="#8c6533" stroke-width="3"/>
+    <rect x="52" y="0" width="16" height="86" fill="#efe0bd" opacity=".85"/>
+    <path d="M28 38 q8 6 16 0 M76 38 q8 6 16 0" stroke="#1f1c17" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <text x="96" y="-6" font-size="22" fill="#1f1c17" opacity=".5">z</text><text x="110" y="-24" font-size="16" fill="#1f1c17" opacity=".4">z</text>
+  </g>
+
+  <!-- scanner arch -->
+  <g transform="translate(440 276)">
+    <rect x="0" y="0" width="20" height="144" rx="6" fill="#3a3631"/>
+    <rect x="0" y="0" width="96" height="26" rx="8" fill="#3a3631"/>
+    <text x="22" y="19" font-size="14" fill="#fff" opacity=".7" letter-spacing="3">SCAN</text>
+    <rect x="44" y="26" width="4" height="124" fill="#ff3b3b" opacity=".75"/>
+    <rect x="38" y="26" width="16" height="124" fill="#ff3b3b" opacity=".12"/>
+  </g>
+
+  <!-- hero box mascot -->
+  <g transform="translate(790 180)">
+    <ellipse cx="140" cy="238" rx="150" ry="14" fill="#1f1c17" opacity=".18"/>
+    <!-- flaps -->
+    <path d="M10 60 L-40 10 L60 0 L120 60 Z" fill="#e8c999" stroke="#8c6533" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M270 60 L320 8 L220 -2 L160 60 Z" fill="#e8c999" stroke="#8c6533" stroke-width="4" stroke-linejoin="round"/>
+    <!-- items popping out -->
+    <g transform="translate(70 -60) rotate(-18)">
+      <path d="M0 20 L20 0 L40 8 L60 0 L80 20 L66 34 L62 28 L62 80 L18 80 L18 28 L14 34 Z" fill="#9cc7ef" stroke="#2a5d8a" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(150 -90) rotate(14)">
+      <rect x="0" y="10" width="50" height="58" rx="10" fill="#f3b6a0" stroke="#8a3d24" stroke-width="4"/>
+      <path d="M50 24 q22 6 0 30" stroke="#8a3d24" stroke-width="4" fill="none"/>
+      <path d="M14 0 q4 -8 0 -14 M30 0 q4 -8 0 -14" stroke="#8a3d24" stroke-width="3" fill="none" opacity=".6"/>
+    </g>
+    <g transform="translate(200 -20) rotate(24)">
+      <path d="M0 30 Q4 0 30 4 L44 22 Q70 26 82 40 L82 52 L0 52 Z" fill="#a6dcb4" stroke="#2f6b40" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="0" y="46" width="82" height="10" rx="4" fill="#fff" stroke="#2f6b40" stroke-width="3"/>
+    </g>
+    <g stroke="#1f1c17" stroke-width="4" stroke-linecap="round" opacity=".5">
+      <path d="M40 -70 l-14 -14"/><path d="M140 -110 l0 -20"/><path d="M290 -30 l18 -10"/>
+    </g>
+    <!-- inside + body -->
+    <path d="M10 60 L270 60 L250 80 L30 80 Z" fill="#6b4a27"/>
+    <rect x="10" y="60" width="260" height="170" rx="10" fill="url(#kraft)" stroke="#8c6533" stroke-width="4"/>
+    <rect x="210" y="60" width="60" height="170" rx="10" fill="url(#kraftDark)" opacity=".5"/>
+    <!-- face -->
+    <ellipse cx="95" cy="130" rx="16" ry="20" fill="#fff"/><circle cx="99" cy="134" r="9" fill="#1f1c17"/><circle cx="102" cy="130" r="3" fill="#fff"/>
+    <ellipse cx="165" cy="130" rx="16" ry="20" fill="#fff"/><circle cx="169" cy="134" r="9" fill="#1f1c17"/><circle cx="172" cy="130" r="3" fill="#fff"/>
+    <path d="M100 172 q30 28 60 0" stroke="#1f1c17" stroke-width="6" fill="#8a3d24" stroke-linecap="round"/>
+    <ellipse cx="72" cy="168" rx="12" ry="7" fill="#e88f6a" opacity=".5"/><ellipse cx="188" cy="168" rx="12" ry="7" fill="#e88f6a" opacity=".5"/>
+    <!-- label -->
+    <rect x="150" y="186" width="96" height="34" rx="4" fill="#fbf8f1" stroke="#8c6533" stroke-width="2"/>
+    <g fill="#1f1c17"><rect x="158" y="202" width="2" height="12"/><rect x="163" y="202" width="4" height="12"/><rect x="170" y="202" width="2" height="12"/><rect x="175" y="202" width="5" height="12"/><rect x="183" y="202" width="2" height="12"/><rect x="188" y="202" width="3" height="12"/><rect x="194" y="202" width="2" height="12"/><rect x="199" y="202" width="5" height="12"/><rect x="207" y="202" width="2" height="12"/><rect x="212" y="202" width="3" height="12"/><rect x="218" y="202" width="2" height="12"/><rect x="223" y="202" width="4" height="12"/><rect x="230" y="202" width="2" height="12"/><rect x="235" y="202" width="4" height="12"/></g>
+    <text x="158" y="198" font-size="11" font-family="monospace" fill="#1f1c17">RMA-24081</text>
+    <!-- arms -->
+    <path d="M10 140 q-50 -10 -60 -60" stroke="#8c6533" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="-52" cy="76" r="14" fill="#fff" stroke="#8c6533" stroke-width="4"/>
+    <path d="M270 150 q50 0 64 30" stroke="#8c6533" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="338" cy="186" r="14" fill="#fff" stroke="#8c6533" stroke-width="4"/>
+  </g>
+</svg>

@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-head), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1f1c17;
+  --color-paper: #f4efe6;
+  --color-kraft: #d4a86c;
+}
+
+html { color-scheme: light; }
+body { @apply bg-paper text-ink font-sans antialiased; }
+
+/* Conveyor rollers */
+.belt {
+  background-image: repeating-linear-gradient(90deg, #3b362e 0 14px, #2c2822 14px 28px);
+  background-size: 28px 100%;
+  animation: roll 1.2s linear infinite;
+}
+@keyframes roll { to { background-position: 28px 0; } }
+@keyframes ribs { to { background-position: 22px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .belt { animation: none; }
+}
+
+/* Kraft board: fine flute grain over a warm gradient */
+.kraft {
+  background:
+    repeating-linear-gradient(90deg, rgb(110 70 25 / .06) 0 1px, transparent 1px 3px),
+    linear-gradient(165deg, #dfb983, #cfa066 55%, #c29156);
+}
+.kraft-in {
+  background:
+    repeating-linear-gradient(90deg, rgb(110 70 25 / .05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #ead6b0, #dcc193);
+}
+.box-floor {
+  background: radial-gradient(ellipse at 50% 45%, #8d6639, #5c3f21);
+  box-shadow: inset 0 0 0 5px #b58650, inset 0 14px 26px rgb(0 0 0 / .45);
+}
+.tape { background: linear-gradient(180deg, rgb(244 232 205 / .92), rgb(230 214 178 / .92)); }
+.barcode {
+  background: repeating-linear-gradient(90deg, #1f1c17 0 1px, transparent 1px 2px, #1f1c17 2px 4px, transparent 4px 5px, #1f1c17 5px 6px, transparent 6px 8px, #1f1c17 8px 9px, transparent 9px 11px);
+}
+.bench-grid {
+  background-color: #ece6db;
+  background-image: linear-gradient(rgb(31 28 23 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(31 28 23 / .06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.belt-ribs {
+  background-image: repeating-linear-gradient(90deg, #34302a 0 3px, #26231f 3px 22px);
+  background-size: 22px 100%;
+  animation: ribs 1.4s linear infinite;
+}
+.receipt {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .belt-ribs { animation: none; }
+}
