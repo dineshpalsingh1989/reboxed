@@ -59,36 +59,11 @@ npm run build    # static site in out/
 
 ### A parcel's journey
 
-```mermaid
-flowchart LR
-    A([Parcel arrives<br>on the dock]) --> B{Has a return<br>number?}
-    B -- yes --> D[Scanner reads it]
-    B -- no --> C[Match to sender<br>by hand] --> D
-    D --> E[Bench:<br>open the box]
-    E --> F{Each item}
-    F -- in the box --> G[Three checks<br>+ photo + note]
-    F -- not in the box --> M[Missing list] -- found --> H
-    M -- lost --> R
-    G --> T[Choose a tote]
-    T -- Restock / Refurbish / Dispose --> R[Refunds]
-    T -- Hold --> H[Shelves:<br>second look] --> T
-    T -- To maker --> P[Maker pallet] --> R
-    R --> S([Refund, store credit<br>or exchange + receipt])
-```
+<p align="center"><img src="docs/diagrams/journey.png" alt="Flowchart of a parcel from the dock, through scanning and the bench, to totes, shelves, the maker pallet and refunds" width="520"></p>
 
 ### How the rules suggest a tote
 
-```mermaid
-flowchart TD
-    Q{All three checks<br>answered?} -- no --> N[No suggestion yet]
-    Q -- yes --> D{Damaged?}
-    D -- yes --> HOLD[Hold<br>for a second look]
-    D -- no --> X{Reason is<br>'defective'?}
-    X -- yes --> MAKER[To maker]
-    X -- no --> W{Tags or packaging<br>missing?}
-    W -- yes --> REF[Refurbish]
-    W -- no --> RES[Restock]
-```
+<p align="center"><img src="docs/diagrams/tote-rules.png" alt="Decision tree: unanswered checks give no suggestion; damage means Hold; defective means To maker; missing tags or packaging means Refurbish; otherwise Restock" width="420"></p>
 
 ### What the example policy pays
 
@@ -104,26 +79,11 @@ flowchart TD
 
 ### Code map
 
-```mermaid
-flowchart LR
-    subgraph lib
-      model[model.ts<br>types + demo data]
-      settle[settle.ts<br>policy + tote rules]
-      store[store.tsx<br>state, undo, localStorage]
-      msg[messages.ts<br>customer text]
-    end
-    subgraph components
-      app[App.tsx<br>shell, keys, import/export]
-      box[Box.tsx<br>3D cardboard box]
-      views[views/<br>Inbound · Bench · Shelves · Refunds]
-    end
-    app --> views --> box
-    views --> store --> model
-    views --> settle --> model
-    views --> msg
-```
+<p align="center"><img src="docs/diagrams/code-map.png" alt="Code map: App renders the views, views use Box, the store, the settlement rules and messages; store and settle use the model"></p>
 
 Every change goes through `commit(text, fn)` in `lib/store.tsx`: it copies the state, applies the change, pushes the old state onto the undo stack and writes the action to the log. That one function gives you undo, the toast messages and persistence.
+
+<sub>Diagram sources are in <code>docs/diagrams/*.mmd</code> (Mermaid).</sub>
 
 ## Make it yours
 

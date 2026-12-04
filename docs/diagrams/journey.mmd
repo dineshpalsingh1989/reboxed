@@ -1,0 +1,14 @@
+flowchart TD
+    A([Parcel arrives<br>on the dock]) --> B{Has a return<br>number?}
+    B -- yes --> D[Scanner reads it]
+    B -- no --> C[Match to sender<br>by hand] --> D
+    D --> E[Bench:<br>open the box]
+    E --> F{Each item}
+    F -- in the box --> G[Three checks<br>+ photo + note]
+    F -- not in the box --> M[Missing list] -- found --> H
+    M -- lost --> R
+    G --> T[Choose a tote]
+    T -- Restock / Refurbish / Dispose --> R[Refunds]
+    T -- Hold --> H[Shelves:<br>second look] --> T
+    T -- To maker --> P[Maker pallet] --> R
+    R --> S([Refund, store credit<br>or exchange + receipt])

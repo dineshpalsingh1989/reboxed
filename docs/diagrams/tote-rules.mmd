@@ -1,0 +1,9 @@
+flowchart TD
+    Q{All three checks<br>answered?} -- no --> N[No suggestion yet]
+    Q -- yes --> D{Damaged?}
+    D -- yes --> HOLD[Hold<br>for a second look]
+    D -- no --> X{Reason is<br>'defective'?}
+    X -- yes --> MAKER[To maker]
+    X -- no --> W{Tags or packaging<br>missing?}
+    W -- yes --> REF[Refurbish]
+    W -- no --> RES[Restock]

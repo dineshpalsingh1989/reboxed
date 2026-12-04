@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph lib
+      model[model.ts<br>types + demo data]
+      settle[settle.ts<br>policy + tote rules]
+      store[store.tsx<br>state, undo, localStorage]
+      msg[messages.ts<br>customer text]
+    end
+    subgraph components
+      app[App.tsx<br>shell, keys, import/export]
+      box[Box.tsx<br>3D cardboard box]
+      views[views/<br>Inbound · Bench · Shelves · Refunds]
+    end
+    app --> views --> box
+    views --> store --> model
+    views --> settle --> model
+    views --> msg
