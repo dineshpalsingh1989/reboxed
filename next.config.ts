@@ -4,6 +4,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "export",
   devIndicators: false,
+  env: { NEXT_PUBLIC_BASE: process.env.PAGES_BASE || "" },
   basePath: process.env.PAGES_BASE || "",
 };
 export default nextConfig;

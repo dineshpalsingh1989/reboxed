@@ -1,7 +1,7 @@
 "use client";
 import type { Session } from "@supabase/supabase-js";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Archive, Database, LayoutDashboard, LogOut, PackageCheck, PackageOpen, Receipt, Truck, Undo2 } from "lucide-react";
+import { Archive, Database, Download, LayoutDashboard, LogOut, PackageCheck, PackageOpen, Receipt, Truck, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { blocker } from "@/lib/settle";
 import { StoreProvider, useStore, type Sync } from "@/lib/store";
@@ -25,7 +25,32 @@ const VIEWS = [
 ] as const;
 export type View = (typeof VIEWS)[number]["id"];
 
+/** Offline cache for the installed app (production builds only). */
+function useServiceWorker() {
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    const base = process.env.NEXT_PUBLIC_BASE ?? "";
+    navigator.serviceWorker.register(`${base}/sw.js`, { scope: `${base}/` }).catch(() => {});
+  }, []);
+}
+
+type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+
+/** Chrome and Edge offer an install prompt; show our own button for it. Safari: Share → Add to Home Screen. */
+function useInstall() {
+  const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => { e.preventDefault(); setPrompt(e as InstallPrompt); };
+    const done = () => setPrompt(null);
+    window.addEventListener("beforeinstallprompt", on);
+    window.addEventListener("appinstalled", done);
+    return () => { window.removeEventListener("beforeinstallprompt", on); window.removeEventListener("appinstalled", done); };
+  }, []);
+  return prompt ? async () => { await prompt.prompt(); await prompt.userChoice; setPrompt(null); } : null;
+}
+
 export default function App() {
+  useServiceWorker();
   return (
     <MotionConfig reducedMotion="user">
       {supabase ? <Authed /> : <StoreProvider remote={null}><Desk /></StoreProvider>}
@@ -92,6 +117,7 @@ function Desk() {
   const { s, undo, canUndo, toast, sync, user } = useStore();
   const [view, setView] = useState<View>("inbound");
   const [data, setData] = useState(false);
+  const install = useInstall();
 
   const counts: Partial<Record<View, number>> = {
     inbound: s.parcels.filter((p) => p.stage === "dock").length,
@@ -131,6 +157,7 @@ function Desk() {
           </nav>
 
           <div className="ml-auto flex items-center gap-1">
+            {install && <Btn tone="ghost" onClick={install} title="Install Reboxed as an app"><Download size={16} /><span className="hidden md:inline">Install app</span></Btn>}
             <Btn tone="ghost" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)"><Undo2 size={16} /><span className="hidden md:inline">Undo</span></Btn>
             <Btn tone="ghost" onClick={() => setData(true)} title="Add returns, orders, products; import and export"><Database size={16} /><span className="hidden md:inline">Data</span></Btn>
             {user && (
