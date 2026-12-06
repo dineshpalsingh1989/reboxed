@@ -10,6 +10,12 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0f766e"></a>
+  <a href="https://github.com/dineshpalsingh1989/reboxed/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/dineshpalsingh1989/reboxed?color=0f766e"></a>
+  <a href="https://github.com/dineshpalsingh1989/reboxed/actions/workflows/pages.yml"><img alt="Deploy status" src="https://github.com/dineshpalsingh1989/reboxed/actions/workflows/pages.yml/badge.svg"></a>
+</p>
+
+<p align="center">
   <a href="https://dineshpalsingh1989.github.io/reboxed/"><b>▶ Live demo</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -130,3 +136,7 @@ Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · framer-motion · Supab
 ## Deploying
 
 Every push to `main` builds the static site and publishes it to GitHub Pages (`.github/workflows/pages.yml`). To host elsewhere, run `npm run build` and upload the `out/` folder; set `PAGES_BASE` if the site lives under a sub-path.
+
+## License
+
+[MIT](LICENSE) © 2026 Dineshpal Singh. Use it, change it, ship it in your own projects, commercial or not; keep the copyright notice.
