@@ -1,8 +1,10 @@
 flowchart TD
-    A([Parcel arrives<br>on the dock]) --> B{Has a return<br>number?}
-    B -- yes --> D[Scanner reads it]
+    O([Order packed, photographed<br>and sealed at Packing]) -- customer sends it back --> A
+    A([Parcel arrives<br>on the dock]) --> B{Return number<br>on the label?}
+    B -- yes --> D[Scanner or camera<br>reads it]
     B -- no --> C[Match to sender<br>by hand] --> D
-    D --> E[Bench:<br>open the box]
+    D --> E[Bench: open the box]
+    O -. packing record .-> E
     E --> F{Each item}
     F -- in the box --> G[Three checks<br>+ photo + note]
     F -- not in the box --> M[Missing list] -- found --> H
@@ -10,5 +12,6 @@ flowchart TD
     G --> T[Choose a tote]
     T -- Restock / Refurbish / Dispose --> R[Refunds]
     T -- Hold --> H[Shelves:<br>second look] --> T
-    T -- To maker --> P[Maker pallet] --> R
+    T -- To maker --> P[Maker pallet<br>wrapped and shipped] --> R
     R --> S([Refund, store credit<br>or exchange + receipt])
+    S -- exchange --> X[Replacement queued<br>at Packing]

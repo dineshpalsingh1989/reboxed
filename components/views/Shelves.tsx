@@ -1,6 +1,8 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Truck } from "lucide-react";
+import { Forklift, Truck } from "lucide-react";
+import { useState } from "react";
+import { Photo } from "../media";
 import { TOTES, type Case, type Item, type Tote } from "@/lib/model";
 import { productOf, useStore } from "@/lib/store";
 import { Btn, Card, Empty, Heading, Money, Swatch } from "../ui";
@@ -39,11 +41,11 @@ export function Shelves() {
                       </div>
                     </div>
                     <ul className="grid gap-2">
+                      <AnimatePresence initial={false}>
                       {list.map((r) => (
-                        <li key={r.i.id} className="rounded-xl bg-paper/70 p-3">
+                        <motion.li key={r.i.id} layout exit={{ x: 120, opacity: 0, transition: { duration: 0.35 } }} className="rounded-xl bg-paper/70 p-3">
                           <div className="flex gap-3">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            {r.i.photo && <img src={r.i.photo} alt={`Photo of ${p.name}`} className="size-12 rounded-lg object-cover" />}
+                            {r.i.photo && <Photo src={r.i.photo} alt={`Photo of ${p.name}`} className="size-12 rounded-lg object-cover" />}
                             <div className="min-w-0 flex-1 text-sm">
                               <p className="font-mono text-xs font-semibold">{r.c.rma} · {r.c.customer}</p>
                               <p className="text-ink/70">{r.i.note || "No note"}</p>
@@ -60,8 +62,9 @@ export function Shelves() {
                               </button>
                             ))}
                           </div>
-                        </li>
+                        </motion.li>
                       ))}
+                      </AnimatePresence>
                     </ul>
                   </Card>
                 </motion.div>
@@ -75,19 +78,14 @@ export function Shelves() {
         <h2 id="pallets" className="mb-3 font-display text-2xl font-semibold uppercase">Return-to-maker pallets</h2>
         {pallets.length === 0 && <Empty title="No open pallets">Items sent to the maker tote collect here.</Empty>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {pallets.map(([maker, list]) => (
-            <Card key={maker} className="p-4">
-              <p className="font-display text-xl font-semibold uppercase">{maker}</p>
-              <div className="my-3 flex flex-wrap gap-1.5 rounded-xl bg-[repeating-linear-gradient(0deg,#c8a575_0_6px,#b08b5a_6px_8px)] p-2">
-                {list.map((r) => <Swatch key={r.i.id} p={productOf(s, r.i.productId)} size={36} />)}
-              </div>
-              <p className="text-sm text-ink/70">{list.length} item{list.length > 1 ? "s" : ""} · <Money v={list.reduce((a, r) => a + productOf(s, r.i.productId).price, 0)} /> at retail</p>
-              <Btn className="mt-3 w-full" onClick={() => commit(`Pallet for ${maker} sealed`, (d) => {
+          <AnimatePresence initial={false}>
+            {pallets.map(([maker, list]) => (
+              <Pallet key={maker} maker={maker} list={list} onShip={() => commit(`Pallet for ${maker} shipped`, (d) => {
                 const at = new Date().toISOString();
                 for (const r of list) d.cases.find((x) => x.id === r.c.id)!.items.find((x) => x.id === r.i.id)!.shipped = at;
-              })}><Truck size={16} /> Seal &amp; ship pallet</Btn>
-            </Card>
-          ))}
+              })} />
+            ))}
+          </AnimatePresence>
         </div>
       </section>
 
@@ -119,4 +117,42 @@ function group<T>(list: T[], key: (x: T) => string): [string, T[]][] {
   const m = new Map<string, T[]>();
   for (const x of list) m.set(key(x), [...(m.get(key(x)) ?? []), x]);
   return [...m];
+}
+
+/** Pallet card: on ship, stretch-wrap sweeps up, then a forklift carries it off. */
+function Pallet({ maker, list, onShip }: { maker: string; list: Row[]; onShip: () => void }) {
+  const { s } = useStore();
+  const [phase, setPhase] = useState<"idle" | "wrap" | "lift">("idle");
+  const ship = () => {
+    if (phase !== "idle") return;
+    setPhase("wrap");
+    setTimeout(() => setPhase("lift"), 900);
+    setTimeout(onShip, 2100);
+  };
+  return (
+    <motion.div layout exit={{ opacity: 0, scale: 0.95 }}>
+      <Card className="overflow-hidden p-4">
+        <p className="font-display text-xl font-semibold uppercase">{maker}</p>
+        <div className="relative my-3 h-[96px]">
+          <motion.div className="absolute inset-x-0 bottom-0" animate={phase === "lift" ? { x: "130%", y: -6 } : { x: 0, y: 0 }} transition={{ duration: 1.1, ease: "easeIn", delay: 0.35 }}>
+            <div className="relative flex min-h-[64px] flex-wrap content-end gap-1.5 px-2 pb-1">
+              {list.map((r) => <Swatch key={r.i.id} p={productOf(s, r.i.productId)} size={34} />)}
+              {/* stretch wrap */}
+              <motion.div aria-hidden className="absolute inset-0 origin-bottom rounded-md border border-white/70 bg-[repeating-linear-gradient(-20deg,rgb(255_255_255/.55)_0_6px,rgb(220_235_245/.35)_6px_14px)]"
+                initial={false} animate={{ scaleY: phase === "idle" ? 0 : 1, opacity: phase === "idle" ? 0 : 1 }} transition={{ duration: 0.8, ease: "easeOut" }} />
+            </div>
+            <div className="h-3 rounded-sm bg-[repeating-linear-gradient(90deg,#b08b5a_0_22px,#8d6a40_22px_26px)]" />
+            <div className="flex justify-between px-2"><span className="h-2 w-6 bg-[#8d6a40]" /><span className="h-2 w-6 bg-[#8d6a40]" /><span className="h-2 w-6 bg-[#8d6a40]" /></div>
+          </motion.div>
+          <motion.div aria-hidden className="absolute bottom-0 text-amber-600" initial={false}
+            animate={phase === "lift" ? { left: ["-30%", "-8%", "110%"], opacity: 1 } : { left: "-30%", opacity: 0 }}
+            transition={{ duration: 1.45, times: [0, 0.25, 1], ease: "easeInOut" }}>
+            <Forklift size={44} strokeWidth={1.75} />
+          </motion.div>
+        </div>
+        <p className="text-sm text-ink/70">{list.length} item{list.length > 1 ? "s" : ""} · <Money v={list.reduce((a, r) => a + productOf(s, r.i.productId).price, 0)} /> at retail</p>
+        <Btn className="mt-3 w-full" onClick={ship} disabled={phase !== "idle"}><Truck size={16} /> {phase === "idle" ? "Wrap & ship pallet" : phase === "wrap" ? "Wrapping…" : "Loading…"}</Btn>
+      </Card>
+    </motion.div>
+  );
 }

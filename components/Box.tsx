@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import { useRef, type ReactNode } from "react";
+import { Barcode } from "./media";
 
 /**
  * Top-down cardboard box. When `open` flips to true: the tape is cut along the seam,
@@ -32,12 +33,13 @@ function Flap({ side, open, children }: { side: Side; open: boolean; children?: 
   );
 }
 
-export function Box({ open = false, rma, name, warn = false, className = "" }: { open?: boolean; rma?: string; name?: string; warn?: boolean; className?: string }) {
+export function Box({ open = false, rma, name, warn = false, tag = "RETURN", className = "", children }: { open?: boolean; rma?: string; name?: string; warn?: boolean; tag?: string; className?: string; children?: ReactNode }) {
   const bornOpen = useRef(open).current; // already open on mount: no knife cut to play
   return (
     <div className={`relative aspect-[3/2] [container-type:inline-size] ${className}`} style={{ perspective: 1000 }} role="img" aria-label={open ? "Opened parcel" : `Sealed parcel ${rma ?? ""}`}>
       <div className="absolute inset-0 rounded-[2px] shadow-[0_16px_28px_-14px_rgb(60_40_10/.55)]" style={{ transformStyle: "preserve-3d" }}>
         <div className="box-floor absolute inset-0 rounded-[2px]" style={{ transform: "translateZ(-3px)" }} />
+        {children && <div className="absolute inset-[9%] flex flex-wrap content-center items-center justify-center gap-[2cqw]" style={{ transform: "translateZ(-2px)" }}>{children}</div>}
         <Flap side="left" open={open} />
         <Flap side="right" open={open} />
         <Flap side="top" open={open}>
@@ -49,9 +51,9 @@ export function Box({ open = false, rma, name, warn = false, className = "" }: {
           <div className="tape absolute inset-x-0 top-0 h-[24%]" />
           {rma !== undefined && (
             <div className="absolute left-[7%] top-[32%] w-[44%] rounded-[1cqw] bg-[#fbf8f1] p-[2.2cqw] shadow-sm" style={{ fontSize: "3.2cqw" }}>
-              <p className="font-semibold leading-none text-ink/60" style={{ fontSize: "2.4cqw" }}>RETURN</p>
+              <p className="font-semibold leading-none text-ink/60" style={{ fontSize: "2.4cqw" }}>{tag}</p>
               <p className="mt-[0.8cqw] font-mono font-bold leading-none" style={{ fontSize: "5.2cqw" }}>{rma}</p>
-              <div className="barcode mt-[1.2cqw] h-[6cqw]" />
+              {/^[ -~]+$/.test(rma) && rma !== "NO NUMBER" ? <Barcode value={rma} className="mt-[1.2cqw] block h-[6cqw] w-full" /> : <div className="barcode mt-[1.2cqw] h-[6cqw] opacity-30" />}
               {name && <p className="mt-[0.8cqw] truncate leading-none text-ink/70" style={{ fontSize: "2.6cqw" }}>{name}</p>}
             </div>
           )}

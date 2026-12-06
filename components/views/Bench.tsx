@@ -1,22 +1,14 @@
 "use client";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { Camera, Check, PackageOpen, PackageX, Sparkles, X } from "lucide-react";
+import { Camera, Check, PackageCheck, PackageOpen, PackageX, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CHECKS, REASONS, TOTES, type Case, type Item, type Parcel, type State, type Tote } from "@/lib/model";
 import { line, suggestTote } from "@/lib/settle";
 import { caseOf, productOf, useStore } from "@/lib/store";
 import { Box } from "../Box";
+import { Photo, shrinkPhoto } from "../media";
 import { Btn, Empty, Money, Swatch } from "../ui";
 import type { View } from "../App";
-
-/** Shrink a photo so it fits in browser storage. */
-async function shrink(file: File, max = 480): Promise<string> {
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, max / Math.max(img.width, img.height));
-  const c = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", 0.75);
-}
 
 const findItem = (d: State, caseId: string, itemId: string) => d.cases.find((c) => c.id === caseId)!.items.find((i) => i.id === itemId)!;
 
@@ -26,7 +18,7 @@ export const TOTE_PAINT: Record<Tote, { front: string; back: string; ring: strin
   refurb: { front: "#3b7ff0", back: "#2154b8", ring: "border-sky-500", letter: "F" },
   hold: { front: "#f07a2e", back: "#b5501a", ring: "border-amber-500", letter: "H" },
   maker: { front: "#8a5cf0", back: "#5e36b8", ring: "border-violet-500", letter: "M" },
-  dispose: { front: "#9aa0a8", back: "#6b7078", ring: "border-rose-400", letter: "D" },
+  dispose: { front: "#e0445f", back: "#a82a40", ring: "border-rose-400", letter: "D" },
 };
 
 export function Bench({ go }: { go: (v: View) => void }) {
@@ -43,7 +35,7 @@ export function Bench({ go }: { go: (v: View) => void }) {
           <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-xs font-semibold uppercase tracking-wider text-ink/50">Queue</span>
             {queue.map((p) => (
-              <button key={p.id} type="button" onClick={() => setPick(p.id)} aria-pressed={p.id === parcel?.id}
+              <button key={p.id} type="button" onClick={(e) => { setPick(p.id); e.currentTarget.blur(); }} aria-pressed={p.id === parcel?.id}
                 className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold focus-visible:outline-2 focus-visible:outline-teal-700 ${p.id === parcel?.id ? "bg-ink text-white" : "bg-white hover:bg-ink/5"}`}>
                 {p.label}
               </button>
@@ -118,6 +110,8 @@ function ParcelDesk({ parcel, c }: { parcel: Parcel; c: Case }) {
         </span>
       </div>
 
+      <SentRecord c={c} />
+
       <LayoutGroup>
         {stage !== "open" ? (
           <div className="bench-grid flex min-h-[540px] flex-col items-center justify-center overflow-hidden px-4 py-10">
@@ -180,7 +174,7 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function ItemCard({ c, item, letter }: { c: Case; item: Item; letter: string }) {
-  const { s, commit, say } = useStore();
+  const { s, commit, say, photo } = useStore();
   const p = productOf(s, item.productId);
   const edit = (text: string, fn: (i: Item) => void) => commit(text, (d) => fn(findItem(d, c.id, item.id)));
   const suggested = suggestTote(item.checks, item.reason);
@@ -210,8 +204,7 @@ function ItemCard({ c, item, letter }: { c: Case; item: Item; letter: string }) 
       <div className="relative my-2 grid h-24 place-items-center rounded-xl bg-paper/60">
         {item.photo ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.photo} alt={`Photo of returned ${p.name}`} className="h-full w-full rounded-xl object-cover" />
+            <Photo src={item.photo} alt={`Photo of returned ${p.name}`} className="h-full w-full rounded-xl object-cover" />
             <button type="button" aria-label="Remove photo" onClick={() => edit("Photo removed", (i) => { i.photo = undefined; })}
               className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-ink/80 text-white"><X size={13} /></button>
           </>
@@ -220,12 +213,12 @@ function ItemCard({ c, item, letter }: { c: Case; item: Item; letter: string }) 
         )}
         <label className="absolute bottom-1.5 left-1.5 grid size-8 cursor-pointer place-items-center rounded-full bg-white shadow-sm hover:bg-paper focus-within:outline-2 focus-within:outline-teal-700" title="Attach photo">
           <Camera size={15} />
-          <input type="file" accept="image/*" className="sr-only" aria-label={`Attach photo of ${p.name}`} onChange={async (e) => {
+          <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label={`Attach photo of ${p.name}`} onChange={async (e) => {
             const f = e.target.files?.[0];
             e.target.value = "";
             if (!f) return;
             if (!f.type.startsWith("image/")) return say("That isn't an image.");
-            try { const url = await shrink(f); edit("Photo attached", (i) => { i.photo = url; }); }
+            try { const ref = await photo(await shrinkPhoto(f)); edit("Photo attached", (i) => { i.photo = ref; }); }
             catch { say("Couldn't read that image."); }
           }} />
         </label>
@@ -344,5 +337,33 @@ function Totes() {
         );
       })}
     </aside>
+  );
+}
+
+/** The packing record for this order: what we sealed in the box, compared with what came back. */
+function SentRecord({ c }: { c: Case }) {
+  const { s } = useStore();
+  const sh = s.shipments.find((x) => x.order === c.order && x.sealedAt && !x.forCaseId);
+  if (!sh) return null;
+  const disputed = c.items.filter((i) => i.state === "missing" && sh.packed.includes(i.productId));
+  return (
+    <div className={`flex flex-wrap items-center gap-3 border-b px-4 py-2.5 text-sm ${disputed.length ? "border-rose-200 bg-rose-50" : "border-ink/10 bg-paper/50"}`}>
+      <PackageCheck size={18} className={disputed.length ? "text-rose-700" : "text-emerald-700"} />
+      <span className="font-semibold">What we sent</span>
+      <span className="text-xs text-ink/60">sealed {new Date(sh.sealedAt!).toLocaleDateString("en-GB")}{sh.by && ` by ${sh.by}`} · {sh.tracking}</span>
+      <ul className="flex flex-wrap gap-1.5">
+        {sh.packed.map((id, n) => {
+          const back = c.items.find((i) => i.productId === id);
+          const tone = !back ? "bg-ink/5 text-ink/60" : back.state === "missing" ? "bg-rose-600 text-white" : back.state === "received" ? "bg-emerald-100 text-emerald-900" : "bg-white text-ink ring-1 ring-ink/15";
+          return <li key={id + n} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${tone}`}>{productOf(s, id).name}{back?.state === "received" && " ✓"}</li>;
+        })}
+      </ul>
+      {sh.photo && <Photo src={sh.photo} alt={`Contents of ${sh.order} when it was packed`} className="ml-auto h-10 w-14 rounded object-cover" />}
+      {disputed.length > 0 && (
+        <p className="w-full text-xs font-semibold text-rose-800">
+          {disputed.map((i) => productOf(s, i.productId).name).join(", ")} {disputed.length > 1 ? "were" : "was"} packed and sealed on our side, but {disputed.length > 1 ? "aren't" : "isn't"} in the return.{sh.photo ? " Packing photo on record." : ""}
+        </p>
+      )}
+    </div>
   );
 }

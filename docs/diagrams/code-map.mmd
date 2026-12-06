@@ -1,16 +1,23 @@
 flowchart LR
-    subgraph lib
-      model[model.ts<br>types + demo data]
-      settle[settle.ts<br>policy + tote rules]
-      store[store.tsx<br>state, undo, localStorage]
-      msg[messages.ts<br>customer text]
-    end
     subgraph components
-      app[App.tsx<br>shell, keys, import/export]
+      app[App.tsx<br>shell, login, nav]
+      views[views/<br>Inbound · Bench · Shelves<br>Refunds · Packing · Dashboard]
+      media[media.tsx<br>camera scanner, barcodes, photos]
       box[Box.tsx<br>3D cardboard box]
-      views[views/<br>Inbound · Bench · Shelves · Refunds]
+      data[DataMenu.tsx<br>add returns, orders, products]
     end
+    subgraph lib
+      store[store.tsx<br>state, undo, sync]
+      settle[settle.ts<br>policy, tote rules, packing]
+      model[model.ts<br>types + demo data]
+      sb[supabase.ts<br>shared desk]
+    end
+    db[(Supabase<br>desks table + photos bucket)]
+    ls[(Browser<br>localStorage)]
     app --> views --> box
+    views --> media
+    app --> data --> store
     views --> store --> model
     views --> settle --> model
-    views --> msg
+    store -- signed in --> sb --> db
+    store -- demo --> ls

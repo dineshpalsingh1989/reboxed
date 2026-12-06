@@ -59,3 +59,10 @@ body { @apply bg-paper text-ink font-sans antialiased; }
 @media (prefers-reduced-motion: reduce) {
   .belt-ribs { animation: none; }
 }
+
+/* Printing a shipping label prints only the label */
+@media print {
+  body * { visibility: hidden; }
+  .print-label, .print-label * { visibility: visible; }
+  .print-label { display: block !important; position: fixed; inset: 0; padding: 24px; color: #000; }
+}

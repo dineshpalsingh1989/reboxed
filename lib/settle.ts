@@ -1,4 +1,4 @@
-import type { Case, Checks, Item, Kind, Product, Reason, Tote } from "./model";
+import type { Case, Checks, Item, Kind, Product, Reason, Shipment, Tote } from "./model";
 
 /** Example policy. Edit these numbers to match a real shop. */
 export const POLICY = { returnFee: 4.95, wearDeduct: 0.15, damageDeduct: 0.5, creditBonus: 0.1 };
@@ -46,4 +46,11 @@ export function blocker(c: Case): string | null {
     if (i.tote === "hold") return "An item is on hold";
   }
   return null;
+}
+
+/** Products still to scan into a shipment. Count-aware: an order can list the same product twice. */
+export function leftToPack(sh: Shipment): string[] {
+  const left = [...sh.lines];
+  for (const id of sh.packed) { const i = left.indexOf(id); if (i >= 0) left.splice(i, 1); }
+  return left;
 }

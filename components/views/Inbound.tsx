@@ -1,8 +1,9 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, ScanLine, Search, TriangleAlert } from "lucide-react";
+import { ArrowRight, Camera, Check, ScanLine, Search, TriangleAlert } from "lucide-react";
 import { useRef, useState } from "react";
-import { caseOf, productOf, useStore } from "@/lib/store";
+import { caseOf, newId, productOf, useStore } from "@/lib/store";
+import { Scanner } from "../media";
 import { Box } from "../Box";
 import { Btn, Card, Empty } from "../ui";
 import type { View } from "../App";
@@ -17,6 +18,8 @@ export function Inbound({ go }: { go: (v: View) => void }) {
   const [shift, setShift] = useState<{ id: string; x: number } | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
   const busy = useRef(false);
+  const [camera, setCamera] = useState(false);
+  const [unknown, setUnknown] = useState<string | null>(null);
   const scanner = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<string, HTMLElement>());
 
@@ -59,6 +62,22 @@ export function Inbound({ go }: { go: (v: View) => void }) {
     setResult((cur) => (cur === r ? null : cur));
   };
 
+  /** A real label was scanned: find its return (by return number or original tracking number). */
+  const onLabel = (raw: string) => {
+    setCamera(false);
+    setUnknown(null);
+    const code = raw.trim().toUpperCase();
+    const viaTracking = s.shipments.find((x) => x.tracking?.toUpperCase() === code && !x.forCaseId);
+    const c = s.cases.find((x) => x.rma.toUpperCase() === code) ?? (viaTracking && s.cases.find((x) => x.order === viaTracking.order && !x.settlement));
+    if (!c) return setUnknown(raw.trim());
+    const p = parcelFor(c.id);
+    if (p?.stage === "dock") return scan(p.id);
+    if (p) return say(`${c.rma} is already ${p.stage === "bench" ? "on the bench" : "inspected"}.`);
+    commit(`${c.rma} arrived, on the bench`, (d) => {
+      d.parcels.push({ id: newId("k"), caseId: c.id, sender: `${c.customer}, ${c.city}`, label: c.rma, stage: "bench", opened: false });
+    });
+  };
+
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -71,10 +90,22 @@ export function Inbound({ go }: { go: (v: View) => void }) {
           <span className="sr-only">Find by return number</span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Return number, e.g. 24081" className="w-full bg-transparent text-sm outline-none" />
         </label>
+        <Btn className="px-4 py-2" onClick={() => setCamera(true)}><Camera size={17} /> Scan a label</Btn>
         <Btn tone="primary" className="px-4 py-2" disabled={!next || !!shift} onClick={() => next && scan(next.id)}>
           <ScanLine size={17} /> Scan next {next && <span className="font-mono text-xs text-white/70">{next.label === "No return slip" ? "no slip" : next.label}</span>}
         </Btn>
       </div>
+
+      {unknown && (
+        <Card className="mb-4 flex flex-wrap items-center gap-3 border-orange-300 p-4">
+          <TriangleAlert className="text-orange-600" />
+          <p className="flex-1 text-sm">No open return matches <span className="font-mono font-semibold">{unknown}</span>.</p>
+          <Btn onClick={() => { commit("Unnumbered parcel logged on the dock", (d) => { d.parcels.push({ id: newId("k"), caseId: null, sender: unknown, label: "No return slip", stage: "dock", opened: false }); }); setUnknown(null); }}>
+            Log as unnumbered parcel
+          </Btn>
+          <Btn tone="ghost" onClick={() => setUnknown(null)}>Dismiss</Btn>
+        </Card>
+      )}
 
       {hits.length > 0 && (
         <Card className="mb-4 divide-y divide-ink/10">
@@ -97,7 +128,7 @@ export function Inbound({ go }: { go: (v: View) => void }) {
       <div className="relative mt-16">
       <div className="relative -mx-4 overflow-hidden border-y-[6px] border-[#55504a] bg-[#26231f] sm:mx-0 sm:rounded-xl">
         <div className="belt-ribs absolute inset-0 opacity-90" aria-hidden />
-        <div className="relative flex h-[150px] items-center justify-end gap-4 pr-[230px] pl-4">
+        <div className="relative flex h-[120px] items-center justify-end gap-3 pr-[130px] pl-4 sm:h-[150px] sm:gap-4 sm:pr-[230px]">
           <AnimatePresence initial={false} mode="popLayout">
             {[...dock].reverse().map((p) => {
               const moving = shift?.id === p.id;
@@ -114,19 +145,19 @@ export function Inbound({ go }: { go: (v: View) => void }) {
                   animate={{ x: moving ? shift.x : 0, opacity: 1 }}
                   exit={{ x: (shift?.id === p.id ? shift.x : 0) + 340, opacity: 0, transition: { duration: 0.7, ease: "easeIn" } }}
                   transition={{ x: { duration: moving ? 0.75 : 0.5, ease: "easeInOut" }, layout: { type: "spring", stiffness: 140, damping: 20 } }}
-                  className={`relative w-[150px] shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kraft ${moving ? "z-[5]" : ""} ${sel === p.id ? "outline-2 outline-offset-4 outline-kraft" : ""}`}
+                  className={`relative w-[104px] shrink-0 rounded-sm sm:w-[150px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kraft ${moving ? "z-[5]" : ""} ${sel === p.id ? "outline-2 outline-offset-4 outline-kraft" : ""}`}
                 >
                   <Box rma={p.caseId ? p.label : "NO NUMBER"} name={p.sender} warn={!p.caseId} />
                 </motion.button>
               );
             })}
           </AnimatePresence>
-          {dock.length === 0 && <p className="absolute inset-0 grid place-items-center pr-[230px] text-sm text-white/60">The dock is clear.</p>}
+          {dock.length === 0 && <p className="absolute inset-0 grid place-items-center pr-[130px] text-sm text-white/60 sm:pr-[230px]">The dock is clear.</p>}
         </div>
       </div>
 
         {/* Scanner gantry */}
-        <div ref={scanner} className="absolute top-1/2 right-[90px] z-10 h-[176px] w-[104px] -translate-y-1/2">
+        <div ref={scanner} className="absolute top-1/2 right-[24px] z-10 h-[140px] w-[84px] -translate-y-1/2 sm:right-[90px] sm:h-[176px] sm:w-[104px]">
           <div aria-hidden className={`relative h-full overflow-hidden rounded-xl border-2 shadow-xl backdrop-blur-[1px] transition-colors duration-300 ${
             result?.id && shift ? (result.ok ? "border-emerald-500 bg-emerald-600/35" : "border-orange-400 bg-orange-500/35") : "border-[#4a4540] bg-[#1b1916]/55"
           }`}>
@@ -216,8 +247,13 @@ export function Inbound({ go }: { go: (v: View) => void }) {
           </ul>
         </Card>
       </div>
+      <InboundScanner open={camera} onResult={onLabel} onClose={() => setCamera(false)} />
     </>
   );
+}
+
+export function InboundScanner(props: { open: boolean; onResult: (t: string) => void; onClose: () => void }) {
+  return <Scanner {...props} title="Scan a return label" hint="Or type a return number, e.g. RMA-24083" />;
 }
 
 function SelectedCase({ caseId, sender, onScan, disabled }: { caseId: string; sender: string; onScan: () => void; disabled: boolean }) {

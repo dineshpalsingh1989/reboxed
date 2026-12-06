@@ -5,7 +5,7 @@ import { useState } from "react";
 import { customerMessage } from "@/lib/messages";
 import type { Case, Kind } from "@/lib/model";
 import { POLICY, blocker, money, quote } from "@/lib/settle";
-import { caseOf, productOf, useStore } from "@/lib/store";
+import { caseOf, newId, productOf, useStore } from "@/lib/store";
 import { Btn, Card, Empty, Heading, Money, ToteChip } from "../ui";
 
 const KINDS: { id: Kind; label: string; hint: string }[] = [
@@ -86,6 +86,10 @@ function Settle({ c }: { c: Case }) {
       code: kind === "credit" ? sampleCode() : undefined,
       at: new Date().toISOString(),
     };
+    // An exchange sends something back out: queue the replacement at the packing station.
+    if (kind === "exchange") {
+      d.shipments.unshift({ id: newId("o"), order: `${c.order}-X`, shop: c.shop, customer: c.customer, city: c.city, lines: [swap], packed: [], forCaseId: c.id });
+    }
   });
 
   return (
