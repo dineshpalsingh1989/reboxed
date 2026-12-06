@@ -72,6 +72,15 @@ npm test         # policy, packing and data-upgrade tests
 npm run build    # static site in out/
 ```
 
+## Install it as an app
+
+Reboxed installs like a normal app on a phone, tablet or computer. It opens in its own window and keeps working offline.
+
+- **Chrome or Edge (Windows, Mac, Android):** click **Install app** in the header, or the install icon in the address bar.
+- **iPhone or iPad (Safari):** tap Share, then **Add to Home Screen**.
+
+Offline, the desk still loads and saves to the device. In shared mode, changes sync once you're back online.
+
 ## How it works
 
 ### A parcel's journey
